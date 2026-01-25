@@ -1,0 +1,7 @@
+[dotenv@17.2.3] injecting env (3) from .env -- tip: ⚙️  specify custom .env file path with { path: '/custom/path/.env' }
+No MONGO_URI provided. Running in Skeleton Mode (Mock DB).
+Server running on port 5000
+Google Books API Error: Request failed with status code 403
+Google Books API Error: Request failed with status code 403
+Google Books API Error: Request failed with status code 403
+Google Books API Error: Request failed with status code 403
