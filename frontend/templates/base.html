@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Book Recommender</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Tajawal', sans-serif; }</style>
+    <script>
+        function getAuthToken() { return localStorage.getItem('token'); }
+        function logout() { localStorage.removeItem('token'); window.location.href = '/login'; }
+        async function fetchWithAuth(url, options = {}) {
+            const token = getAuthToken();
+            if (!options.headers) options.headers = {};
+            if (token) options.headers['Authorization'] = 'Bearer ' + token;
+            return fetch(url, options);
+        }
+        function checkAuthUI() {
+            const token = getAuthToken();
+            const loginBtn = document.getElementById('nav-login');
+            const dashboardBtn = document.getElementById('nav-dashboard');
+            const logoutBtn = document.getElementById('nav-logout');
+            if (token) {
+                if(loginBtn) loginBtn.classList.add('hidden');
+                if(dashboardBtn) dashboardBtn.classList.remove('hidden');
+                if(logoutBtn) logoutBtn.classList.remove('hidden');
+            } else {
+                if(loginBtn) loginBtn.classList.remove('hidden');
+                if(dashboardBtn) dashboardBtn.classList.add('hidden');
+                if(logoutBtn) logoutBtn.classList.add('hidden');
+            }
+        }
+        document.addEventListener('DOMContentLoaded', checkAuthUI);
+    </script>
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen flex flex-col">
+    <nav class="bg-indigo-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="/" class="text-2xl font-bold flex items-center gap-2"><span>📚</span><span>منصة توصيات الكتب</span></a>
+            <div class="flex gap-4">
+                <a href="/" class="hover:text-indigo-200">الرئيسية</a>
+                <a href="/dashboard" id="nav-dashboard" class="hidden hover:text-indigo-200">لوحة التحكم</a>
+                <a href="/login" id="nav-login" class="hover:text-indigo-200">تسجيل الدخول</a>
+                <button onclick="logout()" id="nav-logout" class="hidden hover:text-indigo-200">خروج</button>
+            </div>
+        </div>
+    </nav>
+    <main class="container mx-auto px-4 py-8 flex-grow">{% block content %}{% endblock %}</main>
+    <footer class="bg-gray-800 text-white py-6 mt-8">
+        <div class="container mx-auto px-4 text-center"><p>&copy; 2024 AI Book Recommender.</p></div>
+    </footer>
+</body>
+</html>
