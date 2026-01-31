@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-indigo-900 mb-2">لوحة التحكم</h1>
+    <p class="text-gray-600">أهلاً بك في مكتبتك الذكية.</p>
+</div>
+<section class="mb-12">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+        <span class="text-yellow-500">✨</span>توصيات خاصة لك (AI Powered)
+    </h2>
+    <div id="recGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="col-span-full text-center py-12">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
+            <p class="mt-4 text-gray-500">جاري تحليل تفضيلاتك باستخدام الذكاء الاصطناعي...</p>
+        </div>
+    </div>
+</section>
+<script>
+    async function loadRecommendations() {
+        const grid = document.getElementById('recGrid');
+        try {
+            const response = await fetchWithAuth('/recommend?limit=6', { method: 'POST' });
+            if (response.status === 401) { window.location.href = '/login'; return; }
+            const books = await response.json();
+            grid.innerHTML = '';
+            if (books.length === 0) {
+                grid.innerHTML = '<div class="col-span-full bg-blue-50 p-6 rounded-lg text-center">ليس لديك سجل قراءة كافٍ بعد.</div>';
+                return;
+            }
+            books.forEach((book, index) => {
+                const isTopPick = index === 0;
+                let geminiBadge = '';
+                if (book.ai_explanation) {
+                    geminiBadge = `<div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-3 text-sm"><span class="font-bold">💎 Gemini AI:</span> ${book.ai_explanation}</div>`;
+                }
+                const card = document.createElement('div');
+                card.className = `relative bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 ${isTopPick ? 'ring-2 ring-yellow-400' : ''}`;
+                card.innerHTML = `
+                    ${isTopPick ? '<div class="absolute top-0 right-0 bg-yellow-400 text-yellow-900 text-xs font-bold px-2 py-1 z-10">أفضل ترشيح</div>' : ''}
+                    <div class="h-48 bg-gray-200 flex items-center justify-center text-gray-400">
+                         ${book.cover_image ? `<img src="${book.cover_image}" class="w-full h-full object-cover">` : '<span class="text-4xl">📚</span>'}
+                    </div>
+                    ${geminiBadge}
+                    <div class="p-4">
+                        <h3 class="font-bold text-xl mb-1 text-indigo-900">${book.title}</h3>
+                        <p class="text-sm text-gray-600 mb-2">${book.author}</p>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            ${book.genres.map(g => `<span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded">${g}</span>`).join('')}
+                        </div>
+                        <div class="flex justify-between items-center mt-4 border-t pt-3">
+                            <div class="text-xs text-gray-500">نسبة التطابق: <span class="font-bold text-green-600">${Math.round(book.match_score * 100)}%</span></div>
+                            <button class="bg-indigo-50 text-indigo-700 px-3 py-1 rounded text-sm hover:bg-indigo-100">عرض</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        } catch (error) { grid.innerHTML = '<p class="col-span-full text-center text-red-500">حدث خطأ.</p>'; }
+    }
+    document.addEventListener('DOMContentLoaded', loadRecommendations);
+</script>
+{% endblock %}
